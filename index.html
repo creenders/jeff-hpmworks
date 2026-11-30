@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6f7f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qbaybdMz9gXhECyaTGh3u5eVqhx13Mh+R4dGfBfy2gw='; style-src 'unsafe-inline'; font-src 'self'; connect-src https://ahpzkpglhrrhpwzvinkr.supabase.co; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Luj42K0MsQuJQ6VWJltQkcRNh+zA2RaSIBUc817rev8='; style-src 'unsafe-inline'; font-src 'self'; connect-src https://ahpzkpglhrrhpwzvinkr.supabase.co; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <!-- Link card: fixed and impersonal. The #fragment is not in an ordinary HTTP request, but a messaging app holds the whole URL; test its preview with a throwaway link. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Heritage">
@@ -458,7 +458,7 @@ window.PORTAL_CONFIG = {apiBase: "https://ahpzkpglhrrhpwzvinkr.supabase.co/rest/
       const st = h("p","fsaved ok", "Saved " + when((a && a.at) || (n && n.at)) + (a ? ": " + a.label : ""));
       box.appendChild(st);
       (notes[it.id] || []).forEach(x => box.appendChild(h("p","fsaid", "“" + x.body + "”")));
-      if (!it.box_only){ box.appendChild(h("p","fwhy", "To change it, tell Collin or write it in the last box.")); return box; }
+      if (!it.box_only){ box.appendChild(h("p","fwhy", "To change it, tell " + V().owner + " or write it in the last box.")); return box; }
     }
     if (!c) return box;
     if (!saved){
