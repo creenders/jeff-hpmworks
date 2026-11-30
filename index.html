@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6f7f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ft25MRWOnuNWs3OqXyYoKBip056vwYpBwwJSmvW+d2c='; style-src 'unsafe-inline'; font-src 'self'; connect-src https://ahpzkpglhrrhpwzvinkr.supabase.co; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qbaybdMz9gXhECyaTGh3u5eVqhx13Mh+R4dGfBfy2gw='; style-src 'unsafe-inline'; font-src 'self'; connect-src https://ahpzkpglhrrhpwzvinkr.supabase.co; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <!-- Link card: fixed and impersonal. The #fragment is not in an ordinary HTTP request, but a messaging app holds the whole URL; test its preview with a throwaway link. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Heritage">
@@ -198,6 +198,36 @@ details[open] summary i{transform:rotate(-135deg);margin-top:4px}
 /* hosted additions */
 .slip .note{margin:8px 20px 0;color:var(--graphite);font-size:var(--s-1)}
 .choice[disabled]{cursor:default}
+/* a form section: every card open, each tap saved at once and changeable (cards with "form") */
+.form{margin:14px 0 22px;display:grid;gap:12px}
+.form>h2{margin:0;font:700 var(--s-4)/1.12 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.form .form-lead{margin:0;color:var(--ink);font-size:var(--s-1);line-height:1.45}
+.form .form-progress{margin:0;font:600 var(--s-0) var(--text);color:var(--graphite);letter-spacing:.04em;text-transform:uppercase}
+.form .form-progress b{color:var(--ink)}
+.form .pics{margin:0}
+.fcard{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:14px 14px 12px;display:grid;gap:8px}
+.fcard .fnum{font:600 var(--s-0) var(--text);color:var(--graphite);letter-spacing:.04em;text-transform:uppercase}
+.fcard h3{margin:0;font:700 var(--s-2)/1.25 var(--display);text-wrap:balance}
+.fcard .flabel{font:600 var(--s-0) var(--text);color:var(--graphite)}
+.fcard ul.fknow{margin:0;padding-left:18px;display:grid;gap:3px;font-size:var(--s-1);line-height:1.42}
+.fcard .fq{margin:4px 0 0;font-weight:650;font-size:var(--s-1);line-height:1.4}
+.fchoices{display:grid;gap:8px}
+.fchoice{appearance:none;text-align:left;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--rule);background:transparent;color:var(--ink);font:500 var(--s-1)/1.3 var(--text);cursor:pointer}
+.fchoice[aria-checked=true]{border-color:var(--ink);background:var(--ink);color:var(--paper);font-weight:650}
+.fchoice[disabled]{opacity:.6}
+.fcard textarea{width:100%;min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:var(--s-1)/1.4 var(--text);resize:vertical}
+.fcard .fsaved{margin:0;font-size:var(--s-0);color:var(--graphite)}
+.fcard .fsaved.ok{color:var(--stamp)}
+.fcard .fwhy{margin:0;font-size:var(--s-0);color:var(--graphite);line-height:1.4}
+.fcard .fwhy b{color:var(--ink);font-weight:600}
+.fcard .frow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fsave{appearance:none;border:0;border-radius:12px;min-height:48px;padding:10px 18px;background:var(--ink);color:var(--paper);font:650 var(--s-1) var(--text);cursor:pointer}
+.fsave[disabled]{opacity:.35;cursor:default}
+.fcard .fstate{font-size:var(--s-0);color:var(--graphite)}
+.fcard.saved{background:transparent}
+.fcard .fsaid{margin:0;font-size:var(--s-1);color:var(--ink);line-height:1.4}
+.fsaveall{appearance:none;border:1.5px solid var(--ink);border-radius:14px;min-height:52px;padding:12px 18px;background:transparent;color:var(--ink);font:700 var(--s-2) var(--text);cursor:pointer}
+.fsaveall[disabled]{opacity:.35;cursor:default}
 .choice[disabled]:not(.picked){opacity:.55}
 .invite{margin-top:18vh;display:grid;gap:12px;text-align:left}
 .invite h1{margin:0;font:700 var(--s-5)/1.08 var(--display);letter-spacing:-.02em}
@@ -299,8 +329,8 @@ window.PORTAL_CONFIG = {apiBase: "https://ahpzkpglhrrhpwzvinkr.supabase.co/rest/
   const V = () => Object.assign({for: "", initials: "", owner: "us"}, (cards.find(c => c.view) || {}).view || {});
   const QUIETKEYS = ["call_me", "handled"];
   // A card with "group" is shown inside its parent card (one tap each, saved as he goes); a "hidden" card carries a page-level tap.
-  const own_row = c => !c.group && !c.hidden;
-  const hideIds = () => cards.filter(c => !own_row(c)).map(c => c.id).concat(V().hide || []);
+  const own_row = c => !c.group && !c.hidden && !c.form;
+  const hideIds = () => cards.filter(c => !own_row(c)).map(c => c.id).concat(V().hide || []).concat(formIds());
 
   const params = () => new URLSearchParams(location.hash.slice(1));
   // Inside the page, links carry only the matter. The private value lives in memory and this tab's sessionStorage.
@@ -356,6 +386,7 @@ window.PORTAL_CONFIG = {apiBase: "https://ahpzkpglhrrhpwzvinkr.supabase.co/rest/
     const left = rows.filter(c => !c.receiptOnly && !isDone(c)).length;
     const d = h("span","doc"); d.append(config.site); if (V().for) d.append(" · ", h("b", null, "for " + V().for));
     app.appendChild(strip(d));
+    formSection(app);
     const head = h("header","roof-head");
     head.appendChild(h("h1", null, left ? (V().headline || NUM[left] + " " + (V().waiting || "waiting on you")) : (V().done || "Nothing waiting on you")));
     head.appendChild(h("p", null, left ? (V().lead || "Open one. The answer is one tap; everything behind it is there if you want it.") : (V().owner === "us" ? "We have" : V().owner + " has") + " every answer. Thanks."));
@@ -387,6 +418,99 @@ window.PORTAL_CONFIG = {apiBase: "https://ahpzkpglhrrhpwzvinkr.supabase.co/rest/
     }
     app.appendChild(log);
     app.appendChild(h("p","roof-foot", shared() ? "Your answers show to the others on this page and to " + V().owner + ". Nothing goes out to anyone else from here." : "Your answers go straight to " + V().owner + ". Nothing goes out to anyone else from here."));
+  }
+
+  // ---------- a form section (cards with "form"; the head card lists them in "items") ----------
+  // A tap only selects (changeable on the page, kept in this tab across a reload). "Save my answer" sends the choice and the
+  // box text once; "Save all" sends every card that is ready. The database is not changed: an answer is saved once.
+  const formSending = Object.create(null), formErr = Object.create(null);
+  const formHead = () => cards.find(c => c.form_head);
+  const formItems = () => { const hd = formHead(); return hd && hd.items ? hd.items : []; };
+  const formIds = () => formItems().map(it => it.id);
+  const ss = { get(k){ try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } },
+               set(k, v){ try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch (e) {} } };
+  const lastNote = id => (notes[id] || []).slice(-1)[0];
+  const formSaved = it => it.box_only ? !!lastNote(it.id) : !!receipts[it.id];
+  const formReady = it => { const c = card(it.id); if (!c || formSaved(it)) return false;
+    return it.box_only ? !!ss.get("ftxt:" + it.id).trim() : !!ss.get("fsel:" + it.id); };
+  function formProgress(){ const its = formItems(), n = its.filter(formSaved).length; const p = h("p","form-progress"); p.id = "form-progress";
+    p.append(h("b", null, String(n)), " of " + its.length + " saved"); return p; }
+  function formSection(app){
+    const head = formHead(), its = formItems(); if (!head || !its.length) return;
+    const sec = h("section","form"); sec.id = "form"; sec.setAttribute("aria-label", head.title);
+    sec.appendChild(h("h2", null, head.title));
+    if (head.lead) sec.appendChild(h("p","form-lead", head.lead));
+    sec.appendChild(formProgress());
+    if (head.pics && head.pics.length) sec.appendChild(pics(head));
+    its.forEach((it, i) => sec.appendChild(formCard(it, i, its.length)));
+    const ready = its.filter(formReady), b = h("button","fsaveall", ready.length ? "Save all (" + ready.length + " ready)" : "Save all"); b.type = "button"; b.id = "fsaveall";
+    b.disabled = !ready.length || Object.keys(formSending).length > 0;
+    b.addEventListener("click", async () => { for (const it of formItems().filter(formReady)) await formSave(it, true); render(); });
+    sec.appendChild(b);
+    app.appendChild(sec);
+  }
+  function formCard(it, i, total){
+    const c = card(it.id), saved = formSaved(it), box = h("article","fcard" + (saved ? " saved" : "")); box.id = "f-" + it.id;
+    box.appendChild(h("div","fnum", (i + 1) + " of " + total));
+    box.appendChild(h("h3", null, it.title));
+    if (saved){
+      const a = receipts[it.id], n = lastNote(it.id);
+      const st = h("p","fsaved ok", "Saved " + when((a && a.at) || (n && n.at)) + (a ? ": " + a.label : ""));
+      box.appendChild(st);
+      (notes[it.id] || []).forEach(x => box.appendChild(h("p","fsaid", "“" + x.body + "”")));
+      if (!it.box_only){ box.appendChild(h("p","fwhy", "To change it, tell Collin or write it in the last box.")); return box; }
+    }
+    if (!c) return box;
+    if (!saved){
+      if (c.facts && c.facts.length){ box.appendChild(h("div","flabel","What we know")); const ul = h("ul","fknow"); c.facts.forEach(x => ul.appendChild(h("li", null, x))); box.appendChild(ul); }
+      box.appendChild(h("p","fq", c.question));
+    }
+    const sel = ss.get("fsel:" + it.id), busy = !!formSending[it.id];
+    if (!it.box_only){
+      const g = h("div","fchoices"); g.setAttribute("role","radiogroup"); g.setAttribute("aria-label", c.question);
+      c.choices.filter(x => !x.quiet).forEach(x => { const b = h("button","fchoice", x.label); b.type = "button"; b.setAttribute("role","radio");
+        b.setAttribute("aria-checked", sel === x.key ? "true" : "false"); if (busy) b.disabled = true;
+        b.addEventListener("click", () => { ss.set("fsel:" + it.id, sel === x.key ? "" : x.key); delete formErr[it.id]; render(); }); g.appendChild(b); });
+      box.appendChild(g);
+    }
+    const t = h("textarea"); t.rows = 2; t.placeholder = saved ? "Anything else? Type it, then Save." : (c.own_placeholder || "Anything to add, in your own words.");
+    t.setAttribute("aria-label", "In your own words: " + it.title); t.value = ss.get("ftxt:" + it.id); if (busy) t.disabled = true;
+    const sb = h("button","fsave", busy ? "Saving…" : "Save my answer"); sb.type = "button";
+    const canSave = () => !busy && (it.box_only ? !!t.value.trim() : !!sel);
+    sb.disabled = !canSave();
+    t.addEventListener("input", () => { ss.set("ftxt:" + it.id, t.value); sb.disabled = !canSave();
+      const all = document.getElementById("fsaveall"); if (all){ const r = formItems().filter(formReady).length; all.textContent = r ? "Save all (" + r + " ready)" : "Save all"; all.disabled = !r; } });
+    sb.addEventListener("click", () => formSave(it));
+    box.appendChild(t);
+    const row = h("div","frow"); row.appendChild(sb);
+    const st = h("span","fstate", formErr[it.id] || (it.box_only || sel ? "" : "Tap one, then Save.")); st.setAttribute("aria-live","polite"); row.appendChild(st);
+    box.appendChild(row);
+    if (c.why && !saved){ const w = h("p","fwhy"); w.append(h("b", null, "Why it matters: "), c.why); box.appendChild(w); }
+    return box;
+  }
+  async function formSave(it, quiet){
+    const c = card(it.id); if (!c || formSending[it.id]) return;
+    const key = ss.get("fsel:" + it.id), text = ss.get("ftxt:" + it.id).trim();
+    if (it.box_only ? !text : !key) return;
+    formSending[it.id] = true; delete formErr[it.id]; if (!quiet) render();
+    try {
+      if (!it.box_only){
+        const r = await rpc("quiet_portal_answer", {p_card_id: it.id, p_choice: key}, true);
+        receipts[it.id] = {choice: r.choice, label: r.choice_label, at: r.received_at, title: r.title, topic: r.topic};
+        ss.set("fsel:" + it.id, "");
+      }
+      if (text){
+        const r = await rpc("quiet_portal_note", {p_card_id: it.id, p_body: text}, true);
+        (notes[it.id] = notes[it.id] || []).push({body: r.body, at: r.received_at});
+        ss.set("ftxt:" + it.id, "");
+      }
+      if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+    } catch (e) {
+      if (e.message === "Link unavailable") { delete formSending[it.id]; forget(); return invite("This link isn't working any more. Ask for a new one."); }
+      formErr[it.id] = e.message === "Answer already recorded" ? "Already saved earlier." : e.message === "Too many notes" ? "That's a lot at once. Your words are still here." : "Didn't save. Tap Save again.";
+      if (e.message === "Answer already recorded") { try { take(await rpc("quiet_portal_read", {})); } catch (e2) {} }
+    }
+    delete formSending[it.id]; if (!quiet) render();
   }
 
   // Page-level taps: the one-page sheet (print it or show it on the phone), and "call me instead".
@@ -632,12 +756,14 @@ window.PORTAL_CONFIG = {apiBase: "https://ahpzkpglhrrhpwzvinkr.supabase.co/rest/
     const app = document.getElementById("app"), y = scrollY;
     document.body.classList.toggle("big", !!V().big);
     const ta = document.activeElement && document.activeElement.tagName === "TEXTAREA" ? document.activeElement.selectionStart : null;
+    const fa = document.activeElement && document.activeElement.closest && document.activeElement.closest(".fcard"); const formFocus = fa && ta != null ? fa.id.slice(2) : null;
     const open = [...document.querySelectorAll("details")].map(d => d.open);
     app.textContent = "";
     const id = params().get("m");
     if (id && (card(id) || receipts[id])) matter(app, card(id), id); else roof(app);
     document.querySelectorAll("details").forEach((d, i) => { if (open[i]) { d.open = true; } });
     if (ta != null){ const t = document.querySelector(".own textarea"); if (t){ t.focus({preventScroll: true}); t.setSelectionRange(ta, ta); } }
+    if (formFocus){ const t = document.querySelector("#f-" + CSS.escape(formFocus) + " textarea"); if (t && ta != null && !t.disabled){ t.focus({preventScroll: true}); t.setSelectionRange(ta, ta); } }
     scrollTo(0, y);
   }
   function invite(msg){
