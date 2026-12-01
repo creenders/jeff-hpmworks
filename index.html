@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6f7f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Luj42K0MsQuJQ6VWJltQkcRNh+zA2RaSIBUc817rev8='; style-src 'unsafe-inline'; font-src 'self'; connect-src https://ahpzkpglhrrhpwzvinkr.supabase.co; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jUyVkhRYH/LaTSY1HXPJKPwpWYmepMdY7EADB6o2dqg='; style-src 'unsafe-inline'; font-src 'self'; connect-src https://ahpzkpglhrrhpwzvinkr.supabase.co; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <!-- Link card: fixed and impersonal. The #fragment is not in an ordinary HTTP request, but a messaging app holds the whole URL; test its preview with a throwaway link. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Heritage">
@@ -440,18 +440,21 @@ window.PORTAL_CONFIG = {apiBase: "https://ahpzkpglhrrhpwzvinkr.supabase.co/rest/
     const sec = h("section","form"); sec.id = "form"; sec.setAttribute("aria-label", head.title);
     sec.appendChild(h("h2", null, head.title));
     if (head.lead) sec.appendChild(h("p","form-lead", head.lead));
-    sec.appendChild(formProgress());
+    const many = its.length > 1;   // one card needs no counter and no "Save all"
+    if (many) sec.appendChild(formProgress());
     if (head.pics && head.pics.length) sec.appendChild(pics(head));
     its.forEach((it, i) => sec.appendChild(formCard(it, i, its.length)));
-    const ready = its.filter(formReady), b = h("button","fsaveall", ready.length ? "Save all (" + ready.length + " ready)" : "Save all"); b.type = "button"; b.id = "fsaveall";
-    b.disabled = !ready.length || Object.keys(formSending).length > 0;
-    b.addEventListener("click", async () => { for (const it of formItems().filter(formReady)) await formSave(it, true); render(); });
-    sec.appendChild(b);
+    if (many){
+      const ready = its.filter(formReady), b = h("button","fsaveall", ready.length ? "Save all (" + ready.length + " ready)" : "Save all"); b.type = "button"; b.id = "fsaveall";
+      b.disabled = !ready.length || Object.keys(formSending).length > 0;
+      b.addEventListener("click", async () => { for (const it of formItems().filter(formReady)) await formSave(it, true); render(); });
+      sec.appendChild(b);
+    }
     app.appendChild(sec);
   }
   function formCard(it, i, total){
     const c = card(it.id), saved = formSaved(it), box = h("article","fcard" + (saved ? " saved" : "")); box.id = "f-" + it.id;
-    box.appendChild(h("div","fnum", (i + 1) + " of " + total));
+    if (total > 1) box.appendChild(h("div","fnum", (i + 1) + " of " + total));
     box.appendChild(h("h3", null, it.title));
     if (saved){
       const a = receipts[it.id], n = lastNote(it.id);
